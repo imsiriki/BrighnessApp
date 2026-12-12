@@ -26,11 +26,11 @@ export default router;
 // GET /api/courses
 
 // Get all courses with pagination.
-
+// Create a new course.
 //     POST
 // POST /api/courses
 
-// Create a new course.
+
 
 //     PUT
 // PUT /api/courses/:id
