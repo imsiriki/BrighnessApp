@@ -30,8 +30,6 @@ export default router;
 //     POST
 // POST /api/courses
 
-
-
 //     PUT
 // PUT /api/courses/:id
 //     DELETE
