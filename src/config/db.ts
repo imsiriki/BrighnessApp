@@ -1,28 +1,188 @@
-require('dotenv').config();
-//const { mongoose } = require('mongoose');
-import { MongoClient } from 'mongodb';
+// require('dotenv').config();
+// //const { mongoose } = require('mongoose');
+// import { MongoClient, Db  } from 'mongodb';
 
-let client: MongoClient | undefined;
+// let client: MongoClient | undefined;
 
 
-export async function connectToMongoDB() {
-    const dns = require('dns');
-    dns.setServers(['8.8.8.8']);
 
-    const uri = process.env.MONGODB_URI;
-    if (!uri) {
-        throw new Error('MONGODB_URI environment variable is required');
-    }
 
-    client = new MongoClient(uri);
-    await client.connect();
-    console.log("You successfully connected to MongoDB!");
-    return client;
+// export async function connectToMongoDB() {
+//     const dns = require('dns');
+//     dns.setServers(['8.8.8.8']);
+
+//     const uri = process.env.MONGODB_URI;
+//     if (!uri) {
+//         throw new Error('MONGODB_URI environment variable is required');
+//     }
+
+//     client = new MongoClient(uri);
+//     await client.connect();
+//     console.log("You successfully connected to MongoDB!");
+//     return client;
+// }
+
+// // Call this only when your application terminates
+// export async function disconnectFromMongoDB() {
+//     if (client) {
+//         await client.close();
+//     }
+// }
+
+
+
+import "dotenv/config";
+
+import dns from "node:dns";
+import { MongoClient, Db } from "mongodb";
+
+// MongoDB DNS configuration
+dns.setServers(["8.8.8.8"]);
+
+const MONGODB_URI = process.env.MONGODB_URI;
+const DATABASE_NAME = "BrightnessAdminDataBase";
+
+if (!MONGODB_URI) {
+    throw new Error(
+        "MONGODB_URI environment variable is required"
+    );
 }
 
-// Call this only when your application terminates
-export async function disconnectFromMongoDB() {
+// MongoDB client
+let client: MongoClient | null = null;
+
+// Database instance
+let database: Db | null = null;
+
+// Prevent multiple simultaneous connections
+let connectionPromise: Promise<Db> | null = null;
+
+/**
+ * Connect to MongoDB
+ */
+export async function connectToMongoDB(): Promise<Db> {
+
+    if (database) {
+        return database;
+    }
+
+    if (connectionPromise) {
+        return connectionPromise;
+    }
+
+    connectionPromise = (async () => {
+
+        try {
+
+            client = new MongoClient(MONGODB_URI!);
+
+            await client.connect();
+
+            database = client.db(DATABASE_NAME);
+
+            console.log(
+                "You successfully connected to MongoDB!"
+            );
+
+            // Create indexes for Authentication
+
+            await database.collection("users").createIndex(
+                { email: 1 },
+                {
+                    unique: true,
+                    sparse: true
+                }
+            );
+
+            await database.collection("otp_challenges").createIndex(
+                { challenge_id: 1 },
+                { unique: true }
+            );
+
+            await database.collection("otp_challenges").createIndex(
+                { expires_at: 1 },
+                { expireAfterSeconds: 0 }
+            );
+
+            await database.collection("refresh_tokens").createIndex(
+                { token_hash: 1 },
+                { unique: true }
+            );
+
+            await database.collection("refresh_tokens").createIndex(
+                { expires_at: 1 },
+                { expireAfterSeconds: 0 }
+            );
+
+            await database.collection("devices").createIndex(
+                {
+                    user_id: 1,
+                    device_id: 1
+                },
+                { unique: true }
+            );
+
+            console.log(
+                "MongoDB indexes created successfully!"
+            );
+
+            return database;
+
+        } catch (error) {
+
+            console.error(
+                "MongoDB connection failed:",
+                error
+            );
+
+            if (client) {
+                await client.close().catch(() => { });
+            }
+
+            client = null;
+            database = null;
+
+            throw error;
+
+        } finally {
+
+            connectionPromise = null;
+
+        }
+
+    })();
+
+    return connectionPromise;
+}
+
+/**
+ * Get existing MongoDB database instance
+ */
+export function getDB(): Db {
+
+    if (!database) {
+        throw new Error(
+            "Database not connected. Call connectToMongoDB() first."
+        );
+    }
+
+    return database;
+}
+
+/**
+ * Disconnect MongoDB
+ */
+export async function disconnectFromMongoDB(): Promise<void> {
+
     if (client) {
+
         await client.close();
+
+        client = null;
+        database = null;
+
+        console.log(
+            "MongoDB disconnected successfully!"
+        );
     }
 }

@@ -49,7 +49,6 @@
 import { ObjectId } from "mongodb";
 import { connectToMongoDB } from "../config/db";
 
-const DATABASE_NAME = "BrightnessAdminDataBase";
 const COLLECTION_NAME = "courses";
 
 export interface CourseInput {
@@ -81,10 +80,8 @@ export interface CourseInput {
 }
 
 async function getCourseCollection() {
-    const client = await connectToMongoDB();
-    const db = client.db(DATABASE_NAME);
-
-    return db.collection(COLLECTION_NAME);
+    const database = await connectToMongoDB();
+    return database.collection(COLLECTION_NAME);
 }
 
 // GET - All courses
