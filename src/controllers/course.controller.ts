@@ -46,31 +46,26 @@ import {
     CourseInput
 } from "../services/course.service";
 
-const allowedFields = [
+const allowedFields: (keyof CourseInput)[] = [
     "title",
-    "thumbnail_url",
-    "price",
-    "mrp",
-    "trial_days",
-    "mode",
-    "stream",
-    "seat_limit",
-    "seats_left",
+    "course_slug",
     "academic_session",
-    "starts_on",
-    "duration",
-    "class_timing",
-    "class_frequency",
-    "validity_type",
-    "validity_days",
-    "valid_until",
-    "class_ids",
-    "subject_ids",
-    "teacher_ids",
+    "course_type",
+    "target_year",
+    "discount_percent",
+    "schedule",
+    "tests",
+    "price",
     "enrollment_status",
-    "access_expires_at",
-    "trial_available"
-] as const;
+    "category",
+    "class",
+    "duration",
+    "subjects",
+    "languages",
+    "mrp",
+    "video_lectures_available",
+    "course_offerings"
+];
 
 function getCoursePayload(
     body: Record<string, unknown>

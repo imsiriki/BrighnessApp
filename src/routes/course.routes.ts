@@ -72,16 +72,70 @@ router.get("/", getCourses);
  *         application/json:
  *           schema:
  *             type: object
+ *             required: [title]
  *             properties:
  *               title:
  *                 type: string
- *                 example: Angular
- *               description:
+ *                 example: NCERT School Prep
+ *               course_slug:
  *                 type: string
- *                 example: Angular complete course
+ *                 example: ncert-school-prep
+ *               academic_session:
+ *                 type: string
+ *                 example: 2027-2028
+ *               course_type:
+ *                 type: string
+ *                 example: Classroom Program
+ *               target_year:
+ *                 type: integer
+ *                 example: 2028
+ *               discount_percent:
+ *                 type: number
+ *                 example: 15
+ *               schedule:
+ *                 type: object
+ *                 properties:
+ *                   days:
+ *                     type: string
+ *                   time:
+ *                     type: string
+ *                   session_duration:
+ *                     type: string
+ *               tests:
+ *                 type: object
+ *                 properties:
+ *                   type:
+ *                     type: string
+ *                   frequency:
+ *                     type: string
  *               price:
  *                 type: number
- *                 example: 499
+ *                 example: 38250
+ *               enrollment_status:
+ *                 type: string
+ *                 example: open
+ *               category:
+ *                 type: string
+ *               class:
+ *                 type: integer
+ *               duration:
+ *                 type: string
+ *               subjects:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               languages:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               mrp:
+ *                 type: number
+ *               video_lectures_available:
+ *                 type: string
+ *               course_offerings:
+ *                 type: array
+ *                 items:
+ *                   type: string
  *     responses:
  *       201:
  *         description: Course created successfully
@@ -109,10 +163,58 @@ router.post("/", postCourse);
  *             properties:
  *               title:
  *                 type: string
- *               description:
+ *               course_slug:
  *                 type: string
+ *               academic_session:
+ *                 type: string
+ *               course_type:
+ *                 type: string
+ *               target_year:
+ *                 type: integer
+ *               discount_percent:
+ *                 type: number
+ *               schedule:
+ *                 type: object
+ *                 properties:
+ *                   days:
+ *                     type: string
+ *                   time:
+ *                     type: string
+ *                   session_duration:
+ *                     type: string
+ *               tests:
+ *                 type: object
+ *                 properties:
+ *                   type:
+ *                     type: string
+ *                   frequency:
+ *                     type: string
  *               price:
  *                 type: number
+ *               enrollment_status:
+ *                 type: string
+ *               category:
+ *                 type: string
+ *               class:
+ *                 type: integer
+ *               duration:
+ *                 type: string
+ *               subjects:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               languages:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               mrp:
+ *                 type: number
+ *               video_lectures_available:
+ *                 type: string
+ *               course_offerings:
+ *                 type: array
+ *                 items:
+ *                   type: string
  *     responses:
  *       200:
  *         description: Course updated successfully

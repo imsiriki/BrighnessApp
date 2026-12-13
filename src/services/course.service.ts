@@ -54,28 +54,30 @@ const COLLECTION_NAME = "courses";
 
 export interface CourseInput {
     title: string;
-    thumbnail_url?: string;
-    price?: number;
-    mrp?: number;
-    trial_days?: number;
-    mode?: string;
-    stream?: string;
-    seat_limit?: number;
-    seats_left?: number;
+    course_slug?: string;
     academic_session?: string;
-    starts_on?: string;
-    duration?: string;
-    class_timing?: string;
-    class_frequency?: string;
-    validity_type?: string;
-    validity_days?: number;
-    valid_until?: string;
-    class_ids?: string[];
-    subject_ids?: string[];
-    teacher_ids?: string[];
+    course_type?: string;
+    target_year?: number;
+    discount_percent?: number;
+    schedule?: {
+        days: string;
+        time: string;
+        session_duration: string;
+    };
+    tests?: {
+        type: string;
+        frequency: string;
+    };
+    price?: number;
     enrollment_status?: string;
-    access_expires_at?: string | null;
-    trial_available?: boolean;
+    category?: string;
+    class?: number;
+    duration?: string;
+    subjects?: string[];
+    languages?: string[];
+    mrp?: number;
+    video_lectures_available?: string;
+    course_offerings?: string[];
 }
 
 async function getCourseCollection() {
