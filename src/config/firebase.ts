@@ -52,29 +52,44 @@ import { getAuth } from "firebase-admin/auth";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// Firebase service account JSON path
-const serviceAccountPath =
-    process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+function getFirebaseCredential() {
+    const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
 
-if (!serviceAccountPath) {
-    throw new Error(
-        "FIREBASE_SERVICE_ACCOUNT_PATH is missing in .env"
-    );
+    if (serviceAccountPath) {
+        const serviceAccount = JSON.parse(
+            readFileSync(
+                resolve(process.cwd(), serviceAccountPath),
+                "utf-8"
+            )
+        );
+
+        return cert(serviceAccount);
+    }
+
+    const projectId = process.env.FIREBASE_PROJECT_ID;
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+
+    if (!projectId || !clientEmail || !privateKey) {
+        throw new Error(
+            "Configure Firebase credentials with FIREBASE_PROJECT_ID, " +
+            "FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY, or set " +
+            "FIREBASE_SERVICE_ACCOUNT_PATH to a service-account JSON file."
+        );
+    }
+
+    return cert({
+        projectId,
+        clientEmail,
+        privateKey: privateKey.replace(/\\n/g, "\n")
+    });
 }
-
-// Read Firebase credentials
-const serviceAccount = JSON.parse(
-    readFileSync(
-        resolve(process.cwd(), serviceAccountPath),
-        "utf-8"
-    )
-);
 
 // Initialize Firebase only once
 const firebaseApp = getApps().length > 0
     ? getApps()[0]
     : initializeApp({
-        credential: cert(serviceAccount)
+        credential: getFirebaseCredential()
     });
 
 console.log("Firebase Admin SDK connected successfully!");
