@@ -211,7 +211,7 @@ export async function firebaseLogin(
     });
 
     if (!user) {
-        user = {
+        const newUser = {
             name: decoded.name || "User",
             phone: decoded.phone_number,
             auth_provider: "firebase",
@@ -221,8 +221,11 @@ export async function firebaseLogin(
             updated_at: new Date()
         };
 
-        const result = await db.collection("users").insertOne(user);
-        user._id = result.insertedId;
+        const result = await db.collection("users").insertOne(newUser);
+        user = {
+            _id: result.insertedId,
+            ...newUser
+        };
     }
 
     if (user.status !== "active") {
