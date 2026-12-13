@@ -2,3 +2,20 @@ node_modules/
 dist/
 coverage/
 npm-debug.log*
+
+
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Firebase credentials
+firebase-service-account.json
+*serviceAccountKey.json
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
