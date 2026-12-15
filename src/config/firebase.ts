@@ -1,114 +1,141 @@
 
-// import {
-//     initializeApp,
-//     cert,
-//     getApps
-// } from "firebase-admin/app";
-
-// import { getAuth } from "firebase-admin/auth";
-
-// const firebaseApp = getApps().length
-//     ? getApps()[0]
-//     : initializeApp({
-//         credential: cert({
-//             projectId: process.env.FIREBASE_PROJECT_ID,
-//             clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-//             privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(
-//                 /\\n/g,
-//                 "\n"
-//             )
-//         })
-//     });
-
-// console.log({
-//     mongo: !!process.env.MONGODB_URI,
-//     jwtAccess: !!process.env.JWT_ACCESS_SECRET,
-//     jwtRegister: !!process.env.JWT_REGISTER_SECRET,
-//     smtp: !!process.env.SMTP_USER,
-//     firebase: !!process.env.FIREBASE_PROJECT_ID
-// });
-
-
-// console.log("JWT Configuration:", {
-//     access: !!process.env.JWT_ACCESS_SECRET,
-//     refresh: !!process.env.JWT_REFRESH_SECRET,
-//     register: !!process.env.JWT_REGISTER_SECRET
-// });
-
-// export const firebaseAuth = getAuth(firebaseApp);
-
-
-
-import "dotenv/config";
+import dotenv from "dotenv";
+import path from "node:path";
+import fs from "node:fs";
 
 import {
     initializeApp,
     cert,
-    getApps
+    getApps,
+    App
 } from "firebase-admin/app";
 
-import { getAuth } from "firebase-admin/auth";
+import { getAuth, Auth } from "firebase-admin/auth";
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+// --------------------------------------------------
+// 1. Load .env from project root
+// --------------------------------------------------
+
+const envPath = path.resolve(process.cwd(), ".env");
+
+dotenv.config({
+    path: envPath,
+    override: false
+});
+
+console.log("Environment file:", envPath);
+
+// --------------------------------------------------
+// 2. Firebase Credential Configuration
+// --------------------------------------------------
 
 function getFirebaseCredential() {
-    const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
 
+    const serviceAccountPath =
+        process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+
+    // Method 1: Local development - JSON file
     if (serviceAccountPath) {
+
+        const fullPath = path.resolve(
+            process.cwd(),
+            serviceAccountPath
+        );
+
+        if (!fs.existsSync(fullPath)) {
+            throw new Error(
+                `Firebase service account file not found: ${fullPath}`
+            );
+        }
+
         const serviceAccount = JSON.parse(
-            readFileSync(
-                resolve(process.cwd(), serviceAccountPath),
-                "utf-8"
-            )
+            fs.readFileSync(fullPath, "utf-8")
+        );
+
+        console.log(
+            "Firebase credentials loaded from service account file."
         );
 
         return cert(serviceAccount);
     }
 
-    const projectId = process.env.FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-    const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+    // Method 2: Production - Environment Variables
+    const projectId =
+        process.env.FIREBASE_PROJECT_ID?.trim();
+
+    const clientEmail =
+        process.env.FIREBASE_CLIENT_EMAIL?.trim();
+
+    const privateKey =
+        process.env.FIREBASE_PRIVATE_KEY
+            ?.replace(/\\n/g, "\n")
+            .trim();
 
     if (!projectId || !clientEmail || !privateKey) {
+
+        const missing = [];
+
+        if (!projectId) missing.push("FIREBASE_PROJECT_ID");
+        if (!clientEmail) missing.push("FIREBASE_CLIENT_EMAIL");
+        if (!privateKey) missing.push("FIREBASE_PRIVATE_KEY");
+
         throw new Error(
-            "Configure Firebase credentials with FIREBASE_PROJECT_ID, " +
-            "FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY, or set " +
-            "FIREBASE_SERVICE_ACCOUNT_PATH to a service-account JSON file."
+            `Missing Firebase configuration: ${missing.join(", ")}`
         );
     }
+
+    console.log(
+        "Firebase credentials loaded from environment variables."
+    );
 
     return cert({
         projectId,
         clientEmail,
-        privateKey: privateKey.replace(/\\n/g, "\n")
+        privateKey
     });
 }
 
-// Initialize Firebase only once
-const firebaseApp = getApps().length > 0
-    ? getApps()[0]
-    : initializeApp({
+// --------------------------------------------------
+// 3. Initialize Firebase Admin SDK only once
+// --------------------------------------------------
+
+function initializeFirebase(): App {
+
+    const existingApps = getApps();
+
+    if (existingApps.length > 0) {
+        return existingApps[0];
+    }
+
+    const app = initializeApp({
         credential: getFirebaseCredential()
     });
 
-console.log("Firebase Admin SDK connected successfully!");
+    console.log(
+        "Firebase Admin SDK initialized successfully!"
+    );
 
-console.log({
+    return app;
+}
+
+export const firebaseApp = initializeFirebase();
+
+// --------------------------------------------------
+// 4. Firebase Authentication
+// --------------------------------------------------
+
+export const firebaseAuth: Auth = getAuth(firebaseApp);
+
+// --------------------------------------------------
+// 5. Environment Configuration Status
+// --------------------------------------------------
+
+console.log("Application Configuration:", {
+    environment: process.env.NODE_ENV || "development",
     mongo: !!process.env.MONGODB_URI,
     jwtAccess: !!process.env.JWT_ACCESS_SECRET,
+    jwtRefresh: !!process.env.JWT_REFRESH_SECRET,
     jwtRegister: !!process.env.JWT_REGISTER_SECRET,
     smtp: !!process.env.SMTP_USER,
-    firebase: !!process.env.FIREBASE_PROJECT_ID
+    firebase: true
 });
-
-
-console.log("JWT Configuration:", {
-    access: !!process.env.JWT_ACCESS_SECRET,
-    refresh: !!process.env.JWT_REFRESH_SECRET,
-    register: !!process.env.JWT_REGISTER_SECRET
-});
-
-
-// Export Firebase Authentication
-export const firebaseAuth = getAuth(firebaseApp);
