@@ -141,7 +141,9 @@ export async function requestOtp(email: string) {
 
     try {
         await sendOtpEmail(email, code, "Registration");
-    } catch {
+    } catch (error) {
+        console.error("OTP email delivery failed:", error);
+
         await db.collection("otp_challenges").deleteOne({
             challenge_id: challengeId
         });
