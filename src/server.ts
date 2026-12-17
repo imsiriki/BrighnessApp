@@ -1,6 +1,7 @@
 
 import 'dotenv/config';
 
+
 import app from './app.js';
 import { connectToMongoDB } from './config/db.js';
 
