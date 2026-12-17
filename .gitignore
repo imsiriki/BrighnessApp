@@ -11,7 +11,7 @@ npm-debug.log*
 # !.env.example
 
 # Firebase credentials
-firebase-service-account.json
+*firebase-service-account.json
 *serviceAccountKey.json
 
 # Dependencies
