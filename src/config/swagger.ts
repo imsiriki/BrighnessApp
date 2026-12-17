@@ -109,10 +109,10 @@ const options: swaggerJsdoc.Options = {
             }
         },
         servers: [
-            {
-                url: "/api",
-                description: "Production API Server"
-            }
+           {
+        url: "/api",
+        description: "Production API Server"
+    }
         ]
     },
     apis: [

@@ -50,7 +50,7 @@ const router = Router();
 
 /**
  * @swagger
- * /api/courses:
+ * /courses:
  *   get:
  *     summary: Get all courses
  *     tags: [Courses]
@@ -62,7 +62,7 @@ router.get("/", getCourses);
 
 /**
  * @swagger
- * /api/courses:
+ * /courses:
  *   post:
  *     summary: Create a new course
  *     tags: [Courses]
@@ -144,7 +144,7 @@ router.post("/", postCourse);
 
 /**
  * @swagger
- * /api/courses/{id}:
+ * /courses/{id}:
  *   put:
  *     summary: Update course by ID
  *     tags: [Courses]
@@ -223,7 +223,7 @@ router.put("/:id", putCourse);
 
 /**
  * @swagger
- * /api/courses/{id}:
+ * /courses/{id}:
  *   delete:
  *     summary: Delete course by ID
  *     tags: [Courses]
