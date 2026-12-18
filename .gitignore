@@ -4,8 +4,11 @@ coverage/
 npm-debug.log*
 
 # Environment variables
+.env
+.env.*
 !.env.example
 
 # Firebase credentials
+fbs.json
 *firebase-service-account.json
 *serviceAccountKey.json
