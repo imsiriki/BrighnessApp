@@ -4,8 +4,6 @@ coverage/
 npm-debug.log*
 
 # Environment variables
-.env
-.env.*
 !.env.example
 
 # Firebase credentials
