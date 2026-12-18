@@ -3,7 +3,8 @@
  * @swagger
  * /auth/otp/request:
  *   post:
- *     summary: Send email OTP
+ *     summary: Send OTP for login or registration
+ *     description: Existing accounts receive a login OTP; new email addresses receive a registration OTP. Device fields are required for existing accounts.
  *     tags: [Authentication]
  *     requestBody:
  *       required: true
@@ -13,7 +14,11 @@
  *             $ref: '#/components/schemas/OtpRequest'
  *     responses:
  *       200:
- *         description: OTP sent successfully
+ *         description: OTP sent successfully. The response flow identifies login or registration.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/OtpRequestResponse'
  *       400:
  *         description: Invalid email or unable to send OTP
  */
@@ -22,7 +27,7 @@
  * @swagger
  * /auth/otp/verify:
  *   post:
- *     summary: Verify email OTP
+ *     summary: Verify email OTP for login or registration
  *     tags: [Authentication]
  *     requestBody:
  *       required: true
@@ -32,7 +37,11 @@
  *             $ref: '#/components/schemas/OtpVerify'
  *     responses:
  *       200:
- *         description: OTP verified successfully. Returns registration token.
+ *         description: Existing users receive login tokens and user details. New users receive a registration token.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/OtpVerifyResponse'
  *       400:
  *         description: Invalid or expired OTP
  */

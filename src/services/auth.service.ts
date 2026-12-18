@@ -12,6 +12,12 @@ const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET!;
 const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET!;
 const REGISTER_SECRET = process.env.JWT_REGISTER_SECRET!;
 
+type DeviceInfo = {
+    device_id?: string;
+    platform?: string;
+    device_name?: string;
+};
+
 const hashValue = (value: string) =>
     createHash("sha256").update(value).digest("hex");
 
@@ -76,12 +82,15 @@ const generateTokens = async (
 async function consumeOtp(
     challengeId: string,
     code: string,
-    purpose: string
+    purpose: string | string[]
 ) {
     const db = getDB();
 
     const challenge = await db.collection("otp_challenges")
-        .findOne({ challenge_id: challengeId, purpose });
+        .findOne({
+            challenge_id: challengeId,
+            purpose: Array.isArray(purpose) ? { $in: purpose } : purpose
+        });
 
     if (!challenge || challenge.verified) {
         throw new Error("Invalid or already used OTP challenge");
@@ -115,10 +124,26 @@ async function consumeOtp(
 }
 
 // 1. POST /auth/otp/request
-export async function requestOtp(email: string) {
+export async function requestOtp(email: string, device: DeviceInfo) {
     const db = getDB();
 
     email = email.toLowerCase().trim();
+
+    const existingUser = await db.collection("users").findOne({ email });
+    const isLogin = !!existingUser;
+
+    if (existingUser && existingUser.status !== "active") {
+        throw new Error("User account is inactive");
+    }
+
+    if (
+        isLogin &&
+        (!device.device_id || !device.platform || !device.device_name)
+    ) {
+        throw new Error(
+            "Device ID, platform, and device name are required for OTP login"
+        );
+    }
 
     const code = randomInt(100000, 1000000).toString();
     const challengeId = `otp_${randomBytes(12).toString("hex")}`;
@@ -129,7 +154,8 @@ export async function requestOtp(email: string) {
         challenge_id: challengeId,
         email,
         code_hash: hashValue(code),
-        purpose: "registration",
+        purpose: isLogin ? "login" : "registration",
+        ...(isLogin ? { device } : {}),
         expires_at: new Date(now.getTime() + 5 * 60 * 1000),
         resend_after: new Date(now.getTime() + 30 * 1000),
         attempts: 0,
@@ -140,7 +166,7 @@ export async function requestOtp(email: string) {
     await db.collection("otp_challenges").insertOne(challenge);
 
     try {
-        await sendOtpEmail(email, code, "Registration");
+        await sendOtpEmail(email, code, isLogin ? "Login" : "Registration");
     } catch (error) {
         console.error("OTP email delivery failed:", error);
 
@@ -154,6 +180,7 @@ export async function requestOtp(email: string) {
     return {
         challenge_id: challengeId,
         destination: maskEmail(email),
+        flow: isLogin ? "login" : "registration",
         expires_in_seconds: 300,
         resend_after_seconds: 30
     };
@@ -167,10 +194,22 @@ export async function verifyOtp(
     const challenge = await consumeOtp(
         challengeId,
         code,
-        "registration"
+        ["login", "registration"]
     );
 
     const db = getDB();
+
+    if (challenge.purpose === "login") {
+        const user = await db.collection("users").findOne({
+            email: challenge.email
+        });
+
+        if (!user || user.status !== "active") {
+            throw new Error("User not found or inactive");
+        }
+
+        return generateTokens(user, challenge.device);
+    }
 
     const existingUser = await db.collection("users").findOne({
         email: challenge.email

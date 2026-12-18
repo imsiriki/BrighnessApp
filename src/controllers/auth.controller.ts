@@ -20,11 +20,20 @@ const success = (req: Request, res: Response, data: any) => {
 
 // 1. Request OTP
 export const requestOtp = asyncHandler(async (req, res) => {
-    const { email } = req.body;
+    const {
+        email,
+        device_id,
+        platform,
+        device_name
+    } = req.body;
 
     if (!email) throw new Error("Email is required");
 
-    const data = await AuthService.requestOtp(email);
+    const data = await AuthService.requestOtp(email, {
+        device_id,
+        platform,
+        device_name
+    });
 
     success(req, res, data);
 });
