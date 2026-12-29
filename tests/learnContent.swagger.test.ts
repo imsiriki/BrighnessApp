@@ -5,6 +5,7 @@ import swaggerSpec from "../src/config/swagger";
 const spec = swaggerSpec as unknown as {
     paths: Record<string, Record<string, unknown>>;
     components: { schemas: Record<string, unknown> };
+    tags: { name: string }[];
 };
 
 function collectSchemaReferences(value: unknown): string[] {
@@ -52,4 +53,33 @@ test("all documented Learn request and response schemas resolve", () => {
         .filter(name => !Object.prototype.hasOwnProperty.call(spec.components.schemas, name));
 
     assert.deepEqual(missing, []);
+});
+
+test("all Learn content endpoints are grouped under the Learn tab tag", () => {
+    assert.equal(spec.tags.filter(tag => tag.name === "Learn").length, 1);
+    for (const [path, operations] of Object.entries(spec.paths)) {
+        if (
+            ![
+                "/trending-schools",
+                "/trending-schools/{id}",
+                "/subjects",
+                "/subjects/{id}",
+                "/expert-teachers",
+                "/expert-teachers/{id}",
+                "/teacher-lessons",
+                "/teacher-lessons/{id}",
+                "/recommended-content",
+                "/recommended-content/{id}"
+            ].includes(path)
+        ) {
+            continue;
+        }
+
+        for (const operation of Object.values(operations)) {
+            assert.deepEqual(
+                (operation as { tags?: string[] }).tags,
+                ["Learn"]
+            );
+        }
+    }
 });

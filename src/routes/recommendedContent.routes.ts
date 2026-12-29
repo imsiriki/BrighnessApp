@@ -5,17 +5,10 @@ const router = Router();
 
 /**
  * @swagger
- * tags:
- *   name: Recommended Content
- *   description: More For You content management
- */
-
-/**
- * @swagger
  * /recommended-content:
  *   get:
  *     summary: List recommended content
- *     tags: [Recommended Content]
+ *     tags: [Learn]
  *     parameters:
  *       - in: query
  *         name: page
@@ -44,7 +37,7 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   post:
  *     summary: Create recommended content
- *     tags: [Recommended Content]
+ *     tags: [Learn]
  *     requestBody:
  *       required: true
  *       content:
@@ -69,7 +62,7 @@ const router = Router();
  * /recommended-content/{id}:
  *   put:
  *     summary: Update recommended content
- *     tags: [Recommended Content]
+ *     tags: [Learn]
  *     parameters:
  *       - in: path
  *         name: id
@@ -103,7 +96,7 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   delete:
  *     summary: Delete recommended content
- *     tags: [Recommended Content]
+ *     tags: [Learn]
  *     parameters:
  *       - in: path
  *         name: id

@@ -161,6 +161,12 @@ const options: swaggerJsdoc.Options = {
             version: "1.0.0",
             description: "Node.js MongoDB CRUD APIs"
         },
+        tags: [
+            {
+                name: "Learn",
+                description: "Independent content APIs for sections within the Learn tab"
+            }
+        ],
         components: {
             schemas: {
                 ...learnInputSchemas,

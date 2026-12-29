@@ -5,17 +5,10 @@ const router = Router();
 
 /**
  * @swagger
- * tags:
- *   name: Teacher Lessons
- *   description: Learn from Your Teachers content management
- */
-
-/**
- * @swagger
  * /teacher-lessons:
  *   get:
  *     summary: List teacher lessons
- *     tags: [Teacher Lessons]
+ *     tags: [Learn]
  *     parameters:
  *       - in: query
  *         name: page
@@ -44,7 +37,7 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   post:
  *     summary: Create a teacher lesson
- *     tags: [Teacher Lessons]
+ *     tags: [Learn]
  *     requestBody:
  *       required: true
  *       content:
@@ -69,7 +62,7 @@ const router = Router();
  * /teacher-lessons/{id}:
  *   put:
  *     summary: Update a teacher lesson
- *     tags: [Teacher Lessons]
+ *     tags: [Learn]
  *     parameters:
  *       - in: path
  *         name: id
@@ -103,7 +96,7 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   delete:
  *     summary: Delete a teacher lesson
- *     tags: [Teacher Lessons]
+ *     tags: [Learn]
  *     parameters:
  *       - in: path
  *         name: id

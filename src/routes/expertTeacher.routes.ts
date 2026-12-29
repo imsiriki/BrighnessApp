@@ -5,17 +5,10 @@ const router = Router();
 
 /**
  * @swagger
- * tags:
- *   name: Expert Teachers
- *   description: Your Expert Teachers management
- */
-
-/**
- * @swagger
  * /expert-teachers:
  *   get:
  *     summary: List expert teachers
- *     tags: [Expert Teachers]
+ *     tags: [Learn]
  *     parameters:
  *       - in: query
  *         name: page
@@ -44,7 +37,7 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   post:
  *     summary: Create an expert teacher
- *     tags: [Expert Teachers]
+ *     tags: [Learn]
  *     requestBody:
  *       required: true
  *       content:
@@ -69,7 +62,7 @@ const router = Router();
  * /expert-teachers/{id}:
  *   put:
  *     summary: Update an expert teacher
- *     tags: [Expert Teachers]
+ *     tags: [Learn]
  *     parameters:
  *       - in: path
  *         name: id
@@ -103,7 +96,7 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   delete:
  *     summary: Delete an expert teacher
- *     tags: [Expert Teachers]
+ *     tags: [Learn]
  *     parameters:
  *       - in: path
  *         name: id

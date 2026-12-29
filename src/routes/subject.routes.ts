@@ -5,17 +5,10 @@ const router = Router();
 
 /**
  * @swagger
- * tags:
- *   name: Learn Subjects
- *   description: Explore Subjects management
- */
-
-/**
- * @swagger
  * /subjects:
  *   get:
  *     summary: List subjects
- *     tags: [Learn Subjects]
+ *     tags: [Learn]
  *     parameters:
  *       - in: query
  *         name: page
@@ -44,7 +37,7 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   post:
  *     summary: Create a subject
- *     tags: [Learn Subjects]
+ *     tags: [Learn]
  *     requestBody:
  *       required: true
  *       content:
@@ -69,7 +62,7 @@ const router = Router();
  * /subjects/{id}:
  *   put:
  *     summary: Update a subject
- *     tags: [Learn Subjects]
+ *     tags: [Learn]
  *     parameters:
  *       - in: path
  *         name: id
@@ -103,7 +96,7 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   delete:
  *     summary: Delete a subject
- *     tags: [Learn Subjects]
+ *     tags: [Learn]
  *     parameters:
  *       - in: path
  *         name: id

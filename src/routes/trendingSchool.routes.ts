@@ -5,17 +5,10 @@ const router = Router();
 
 /**
  * @swagger
- * tags:
- *   name: Trending Schools
- *   description: Trending in Nearby Schools content management
- */
-
-/**
- * @swagger
  * /trending-schools:
  *   get:
  *     summary: List trending school content
- *     tags: [Trending Schools]
+ *     tags: [Learn]
  *     parameters:
  *       - in: query
  *         name: page
@@ -44,7 +37,7 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   post:
  *     summary: Create trending school content
- *     tags: [Trending Schools]
+ *     tags: [Learn]
  *     requestBody:
  *       required: true
  *       content:
@@ -69,7 +62,7 @@ const router = Router();
  * /trending-schools/{id}:
  *   put:
  *     summary: Update trending school content
- *     tags: [Trending Schools]
+ *     tags: [Learn]
  *     parameters:
  *       - in: path
  *         name: id
@@ -103,7 +96,7 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   delete:
  *     summary: Delete trending school content
- *     tags: [Trending Schools]
+ *     tags: [Learn]
  *     parameters:
  *       - in: path
  *         name: id
