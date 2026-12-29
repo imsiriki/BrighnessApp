@@ -4,6 +4,11 @@ import swaggerUi from "swagger-ui-express";
 
 import swaggerSpec from "./config/swagger";
 import courseRoutes from "./routes/course.routes";
+import trendingSchoolRoutes from "./routes/trendingSchool.routes";
+import subjectRoutes from "./routes/subject.routes";
+import expertTeacherRoutes from "./routes/expertTeacher.routes";
+import teacherLessonRoutes from "./routes/teacherLesson.routes";
+import recommendedContentRoutes from "./routes/recommendedContent.routes";
 
 import { randomUUID } from "node:crypto";
 import authRoutes from "./routes/auth.routes";
@@ -18,7 +23,13 @@ app.use((req, res, next) => {
 
 // Authentication APIs
 app.use("/api/auth", authRoutes);
+app.use("/api/trending-schools", trendingSchoolRoutes);
+app.use("/api/subjects", subjectRoutes);
+app.use("/api/expert-teachers", expertTeacherRoutes);
+app.use("/api/teacher-lessons", teacherLessonRoutes);
+app.use("/api/recommended-content", recommendedContentRoutes);
 
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/api-swager", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Course APIs
@@ -50,16 +61,30 @@ app.get("/health", (req, res) => {
 
 
 // Global error handler
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+app.use((
+    err: unknown,
+    req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction
+) => {
     console.error(err);
 
-    res.status(400).json({
-        error: {
-            message: err.message || "Something went wrong"
-        },
-        meta: {
-            request_id: req.requestId
-        }
+    const errorStatus =
+        typeof err === "object" &&
+        err !== null &&
+        "status" in err &&
+        typeof err.status === "number"
+            ? err.status
+            : 500;
+    const status = errorStatus >= 400 && errorStatus <= 599 ? errorStatus : 500;
+    const message =
+        status < 500 && err instanceof Error
+            ? err.message
+            : "Internal server error";
+
+    res.status(status).json({
+        message,
+        meta: { request_id: req.requestId }
     });
 });
 

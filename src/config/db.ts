@@ -122,6 +122,19 @@ export async function connectToMongoDB(): Promise<Db> {
                 { unique: true }
             );
 
+            for (const collectionName of [
+                "trending_schools",
+                "learn_subjects",
+                "expert_teachers",
+                "teacher_lessons",
+                "recommended_content"
+            ]) {
+                await database.collection(collectionName).createIndex(
+                    { status: 1, display_order: 1, _id: 1 },
+                    { name: "status_display_order" }
+                );
+            }
+
             console.log(
                 "MongoDB indexes created successfully!"
             );
