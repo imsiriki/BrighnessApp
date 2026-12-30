@@ -1,14 +1,16 @@
 import { Router } from "express";
 import { trendingSchoolController } from "../controllers/trendingSchool.controller";
+import { requireLearnAdmin } from "../middleware/adminAuth.middleware";
 
-const router = Router();
+export const mobileTrendingSchoolRouter = Router();
+export const adminTrendingSchoolRouter = Router();
 
 /**
  * @swagger
- * /trending-schools:
+ * /mobile/trending-schools:
  *   get:
  *     summary: List trending school content
- *     tags: [Learn]
+ *     tags: [Learn - Mobile APIs]
  *     parameters:
  *       - in: query
  *         name: page
@@ -16,6 +18,13 @@ const router = Router();
  *       - in: query
  *         name: page_size
  *         schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+ *       - in: query
+ *         name: search
+ *         schema: { type: string }
+ *       - in: query
+ *         name: sort
+ *         description: Field name, prefix with - for descending
+ *         schema: { type: string, example: -display_order }
  *       - in: query
  *         name: status
  *         schema: { type: string, enum: [active, inactive] }
@@ -35,9 +44,12 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
+ * /admin/trending-schools:
  *   post:
  *     summary: Create trending school content
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -59,10 +71,12 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
- * /trending-schools/{id}:
+ * /admin/trending-schools/{id}:
  *   put:
  *     summary: Update trending school content
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -96,7 +110,9 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   delete:
  *     summary: Delete trending school content
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -124,9 +140,9 @@ const router = Router();
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  */
-router.get("/", trendingSchoolController.list);
-router.post("/", trendingSchoolController.create);
-router.put("/:id", trendingSchoolController.update);
-router.delete("/:id", trendingSchoolController.remove);
+mobileTrendingSchoolRouter.get("/", trendingSchoolController.list);
+adminTrendingSchoolRouter.post("/", requireLearnAdmin, trendingSchoolController.create);
+adminTrendingSchoolRouter.put("/:id", requireLearnAdmin, trendingSchoolController.update);
+adminTrendingSchoolRouter.delete("/:id", requireLearnAdmin, trendingSchoolController.remove);
 
-export default router;
+export default mobileTrendingSchoolRouter;

@@ -4,11 +4,26 @@ import swaggerUi from "swagger-ui-express";
 
 import swaggerSpec from "./config/swagger";
 import courseRoutes from "./routes/course.routes";
-import trendingSchoolRoutes from "./routes/trendingSchool.routes";
-import subjectRoutes from "./routes/subject.routes";
-import expertTeacherRoutes from "./routes/expertTeacher.routes";
-import teacherLessonRoutes from "./routes/teacherLesson.routes";
-import recommendedContentRoutes from "./routes/recommendedContent.routes";
+import {
+    mobileTrendingSchoolRouter,
+    adminTrendingSchoolRouter
+} from "./routes/trendingSchool.routes";
+import {
+    mobileSubjectRouter,
+    adminSubjectRouter
+} from "./routes/subject.routes";
+import {
+    mobileExpertTeacherRouter,
+    adminExpertTeacherRouter
+} from "./routes/expertTeacher.routes";
+import {
+    mobileTeacherLessonRouter,
+    adminTeacherLessonRouter
+} from "./routes/teacherLesson.routes";
+import {
+    mobileRecommendedContentRouter,
+    adminRecommendedContentRouter
+} from "./routes/recommendedContent.routes";
 
 import { randomUUID } from "node:crypto";
 import authRoutes from "./routes/auth.routes";
@@ -23,11 +38,16 @@ app.use((req, res, next) => {
 
 // Authentication APIs
 app.use("/api/auth", authRoutes);
-app.use("/api/trending-schools", trendingSchoolRoutes);
-app.use("/api/subjects", subjectRoutes);
-app.use("/api/expert-teachers", expertTeacherRoutes);
-app.use("/api/teacher-lessons", teacherLessonRoutes);
-app.use("/api/recommended-content", recommendedContentRoutes);
+app.use("/api/mobile/trending-schools", mobileTrendingSchoolRouter);
+app.use("/api/admin/trending-schools", adminTrendingSchoolRouter);
+app.use("/api/mobile/subjects", mobileSubjectRouter);
+app.use("/api/admin/subjects", adminSubjectRouter);
+app.use("/api/mobile/expert-teachers", mobileExpertTeacherRouter);
+app.use("/api/admin/expert-teachers", adminExpertTeacherRouter);
+app.use("/api/mobile/teacher-lessons", mobileTeacherLessonRouter);
+app.use("/api/admin/teacher-lessons", adminTeacherLessonRouter);
+app.use("/api/mobile/recommended-content", mobileRecommendedContentRouter);
+app.use("/api/admin/recommended-content", adminRecommendedContentRouter);
 
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/api-swager", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

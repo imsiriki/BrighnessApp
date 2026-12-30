@@ -1,14 +1,16 @@
 import { Router } from "express";
 import { recommendedContentController } from "../controllers/recommendedContent.controller";
+import { requireLearnAdmin } from "../middleware/adminAuth.middleware";
 
-const router = Router();
+export const mobileRecommendedContentRouter = Router();
+export const adminRecommendedContentRouter = Router();
 
 /**
  * @swagger
- * /recommended-content:
+ * /mobile/recommended-content:
  *   get:
  *     summary: List recommended content
- *     tags: [Learn]
+ *     tags: [Learn - Mobile APIs]
  *     parameters:
  *       - in: query
  *         name: page
@@ -16,6 +18,13 @@ const router = Router();
  *       - in: query
  *         name: page_size
  *         schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+ *       - in: query
+ *         name: search
+ *         schema: { type: string }
+ *       - in: query
+ *         name: sort
+ *         description: Field name, prefix with - for descending
+ *         schema: { type: string, example: -display_order }
  *       - in: query
  *         name: status
  *         schema: { type: string, enum: [active, inactive] }
@@ -35,9 +44,12 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
+ * /admin/recommended-content:
  *   post:
  *     summary: Create recommended content
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -59,10 +71,12 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
- * /recommended-content/{id}:
+ * /admin/recommended-content/{id}:
  *   put:
  *     summary: Update recommended content
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -96,7 +110,9 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   delete:
  *     summary: Delete recommended content
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -124,9 +140,9 @@ const router = Router();
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  */
-router.get("/", recommendedContentController.list);
-router.post("/", recommendedContentController.create);
-router.put("/:id", recommendedContentController.update);
-router.delete("/:id", recommendedContentController.remove);
+mobileRecommendedContentRouter.get("/", recommendedContentController.list);
+adminRecommendedContentRouter.post("/", requireLearnAdmin, recommendedContentController.create);
+adminRecommendedContentRouter.put("/:id", requireLearnAdmin, recommendedContentController.update);
+adminRecommendedContentRouter.delete("/:id", requireLearnAdmin, recommendedContentController.remove);
 
-export default router;
+export default mobileRecommendedContentRouter;

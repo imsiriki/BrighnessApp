@@ -22,15 +22,50 @@ export function createLearnContentService(definition: LearnContentDefinition) {
         async list(
             page: number,
             pageSize: number,
-            status?: string
+            status?: string,
+            search?: string,
+            sort?: string
         ): Promise<LearnContentPage> {
             const collection = await getCollection();
-            const filter = status ? { status } : {};
+            const filter: Record<string, unknown> = status ? { status } : {};
+            if (search) {
+                const searchableFields = Object.entries(definition.fields)
+                    .filter(([, field]) => field.type === "string")
+                    .map(([name]) => name);
+                if (searchableFields.length > 0) {
+                    const pattern = new RegExp(
+                        search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                        "i"
+                    );
+                    filter.$or = searchableFields.map(name => ({
+                        [name]: pattern
+                    }));
+                }
+            }
+
+            const descending = sort?.startsWith("-");
+            const sortField = sort?.replace(/^[-+]/, "") || "display_order";
+            const allowedSortFields = new Set([
+                "display_order",
+                "created_at",
+                "updated_at",
+                ...Object.keys(definition.fields)
+            ]);
+            const effectiveSortField = allowedSortFields.has(sortField)
+                ? sortField
+                : "display_order";
+            const sortDocument: Record<string, 1 | -1> = {
+                [effectiveSortField]: descending ? -1 : 1
+            };
+            if (effectiveSortField !== "display_order") {
+                sortDocument.display_order = 1;
+            }
+            sortDocument._id = 1;
             const skip = (page - 1) * pageSize;
             const [records, totalItems] = await Promise.all([
                 collection
                     .find(filter)
-                    .sort({ display_order: 1, _id: 1 })
+                    .sort(sortDocument)
                     .skip(skip)
                     .limit(pageSize)
                     .toArray(),

@@ -1,14 +1,16 @@
 import { Router } from "express";
 import { teacherLessonController } from "../controllers/teacherLesson.controller";
+import { requireLearnAdmin } from "../middleware/adminAuth.middleware";
 
-const router = Router();
+export const mobileTeacherLessonRouter = Router();
+export const adminTeacherLessonRouter = Router();
 
 /**
  * @swagger
- * /teacher-lessons:
+ * /mobile/teacher-lessons:
  *   get:
  *     summary: List teacher lessons
- *     tags: [Learn]
+ *     tags: [Learn - Mobile APIs]
  *     parameters:
  *       - in: query
  *         name: page
@@ -16,6 +18,13 @@ const router = Router();
  *       - in: query
  *         name: page_size
  *         schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+ *       - in: query
+ *         name: search
+ *         schema: { type: string }
+ *       - in: query
+ *         name: sort
+ *         description: Field name, prefix with - for descending
+ *         schema: { type: string, example: -display_order }
  *       - in: query
  *         name: status
  *         schema: { type: string, enum: [active, inactive] }
@@ -35,9 +44,12 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
+ * /admin/teacher-lessons:
  *   post:
  *     summary: Create a teacher lesson
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -59,10 +71,12 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
- * /teacher-lessons/{id}:
+ * /admin/teacher-lessons/{id}:
  *   put:
  *     summary: Update a teacher lesson
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -96,7 +110,9 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   delete:
  *     summary: Delete a teacher lesson
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -124,9 +140,9 @@ const router = Router();
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  */
-router.get("/", teacherLessonController.list);
-router.post("/", teacherLessonController.create);
-router.put("/:id", teacherLessonController.update);
-router.delete("/:id", teacherLessonController.remove);
+mobileTeacherLessonRouter.get("/", teacherLessonController.list);
+adminTeacherLessonRouter.post("/", requireLearnAdmin, teacherLessonController.create);
+adminTeacherLessonRouter.put("/:id", requireLearnAdmin, teacherLessonController.update);
+adminTeacherLessonRouter.delete("/:id", requireLearnAdmin, teacherLessonController.remove);
 
-export default router;
+export default mobileTeacherLessonRouter;

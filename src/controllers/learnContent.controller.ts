@@ -39,6 +39,8 @@ export function createLearnContentController(
             const page = parsePageValue(req.query.page, 1);
             const pageSize = parsePageValue(req.query.page_size, 10, 100);
             const status = req.query.status;
+            const search = req.query.search;
+            const sort = req.query.sort;
 
             if (page === null || pageSize === null) {
                 res.status(400).json({
@@ -56,6 +58,18 @@ export function createLearnContentController(
                 });
                 return;
             }
+            if (search !== undefined && typeof search !== "string") {
+                res.status(400).json({
+                    message: "search must be a string"
+                });
+                return;
+            }
+            if (sort !== undefined && typeof sort !== "string") {
+                res.status(400).json({
+                    message: "sort must be a string"
+                });
+                return;
+            }
             if (page > Math.floor(Number.MAX_SAFE_INTEGER / pageSize)) {
                 res.status(400).json({
                     message: "page and page_size exceed the supported range"
@@ -63,7 +77,13 @@ export function createLearnContentController(
                 return;
             }
 
-            const result = await service.list(page, pageSize, status);
+            const result = await service.list(
+                page,
+                pageSize,
+                typeof status === "string" ? status : undefined,
+                typeof search === "string" ? search.trim() : undefined,
+                typeof sort === "string" ? sort : undefined
+            );
             res.status(200).json({
                 data: result.data,
                 meta: {

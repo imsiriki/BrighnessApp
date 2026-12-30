@@ -1,14 +1,16 @@
 import { Router } from "express";
 import { subjectController } from "../controllers/subject.controller";
+import { requireLearnAdmin } from "../middleware/adminAuth.middleware";
 
-const router = Router();
+export const mobileSubjectRouter = Router();
+export const adminSubjectRouter = Router();
 
 /**
  * @swagger
- * /subjects:
+ * /mobile/subjects:
  *   get:
  *     summary: List subjects
- *     tags: [Learn]
+ *     tags: [Learn - Mobile APIs]
  *     parameters:
  *       - in: query
  *         name: page
@@ -16,6 +18,13 @@ const router = Router();
  *       - in: query
  *         name: page_size
  *         schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+ *       - in: query
+ *         name: search
+ *         schema: { type: string }
+ *       - in: query
+ *         name: sort
+ *         description: Field name, prefix with - for descending
+ *         schema: { type: string, example: -display_order }
  *       - in: query
  *         name: status
  *         schema: { type: string, enum: [active, inactive] }
@@ -35,9 +44,12 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
+ * /admin/subjects:
  *   post:
  *     summary: Create a subject
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -59,10 +71,12 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
- * /subjects/{id}:
+ * /admin/subjects/{id}:
  *   put:
  *     summary: Update a subject
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -96,7 +110,9 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   delete:
  *     summary: Delete a subject
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -124,9 +140,9 @@ const router = Router();
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  */
-router.get("/", subjectController.list);
-router.post("/", subjectController.create);
-router.put("/:id", subjectController.update);
-router.delete("/:id", subjectController.remove);
+mobileSubjectRouter.get("/", subjectController.list);
+adminSubjectRouter.post("/", requireLearnAdmin, subjectController.create);
+adminSubjectRouter.put("/:id", requireLearnAdmin, subjectController.update);
+adminSubjectRouter.delete("/:id", requireLearnAdmin, subjectController.remove);
 
-export default router;
+export default mobileSubjectRouter;

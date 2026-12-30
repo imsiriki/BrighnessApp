@@ -28,7 +28,7 @@ function collectSchemaReferences(value: unknown): string[] {
     ];
 }
 
-test("each Learn section documents independent CRUD operations", () => {
+test("each Learn section documents separate mobile and admin CRUD operations", () => {
     for (const section of [
         "trending-schools",
         "subjects",
@@ -37,11 +37,15 @@ test("each Learn section documents independent CRUD operations", () => {
         "recommended-content"
     ]) {
         assert.deepEqual(
-            Object.keys(spec.paths[`/${section}`]).sort(),
-            ["get", "post"]
+            Object.keys(spec.paths[`/mobile/${section}`]).sort(),
+            ["get"]
         );
         assert.deepEqual(
-            Object.keys(spec.paths[`/${section}/{id}`]).sort(),
+            Object.keys(spec.paths[`/admin/${section}`]).sort(),
+            ["post"]
+        );
+        assert.deepEqual(
+            Object.keys(spec.paths[`/admin/${section}/{id}`]).sort(),
             ["delete", "put"]
         );
     }
@@ -55,30 +59,29 @@ test("all documented Learn request and response schemas resolve", () => {
     assert.deepEqual(missing, []);
 });
 
-test("all Learn content endpoints are grouped under the Learn tab tag", () => {
-    assert.equal(spec.tags.filter(tag => tag.name === "Learn").length, 1);
+test("all Learn content endpoints use the separate Learn API tags", () => {
+    assert.equal(
+        spec.tags.filter(tag =>
+            tag.name === "Learn - Mobile APIs" ||
+            tag.name === "Learn - Admin APIs"
+        ).length,
+        2
+    );
     for (const [path, operations] of Object.entries(spec.paths)) {
-        if (
-            ![
-                "/trending-schools",
-                "/trending-schools/{id}",
-                "/subjects",
-                "/subjects/{id}",
-                "/expert-teachers",
-                "/expert-teachers/{id}",
-                "/teacher-lessons",
-                "/teacher-lessons/{id}",
-                "/recommended-content",
-                "/recommended-content/{id}"
-            ].includes(path)
-        ) {
+        if (!path.startsWith("/mobile/") && !path.startsWith("/admin/")) {
             continue;
         }
 
         for (const operation of Object.values(operations)) {
-            assert.deepEqual(
-                (operation as { tags?: string[] }).tags,
-                ["Learn"]
+            const tags = (operation as { tags?: string[] }).tags;
+            assert.ok(
+                tags &&
+                (
+                    (path.startsWith("/mobile/") &&
+                        tags.includes("Learn - Mobile APIs")) ||
+                    (path.startsWith("/admin/") &&
+                        tags.includes("Learn - Admin APIs"))
+                )
             );
         }
     }

@@ -1,14 +1,16 @@
 import { Router } from "express";
 import { expertTeacherController } from "../controllers/expertTeacher.controller";
+import { requireLearnAdmin } from "../middleware/adminAuth.middleware";
 
-const router = Router();
+export const mobileExpertTeacherRouter = Router();
+export const adminExpertTeacherRouter = Router();
 
 /**
  * @swagger
- * /expert-teachers:
+ * /mobile/expert-teachers:
  *   get:
  *     summary: List expert teachers
- *     tags: [Learn]
+ *     tags: [Learn - Mobile APIs]
  *     parameters:
  *       - in: query
  *         name: page
@@ -16,6 +18,13 @@ const router = Router();
  *       - in: query
  *         name: page_size
  *         schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+ *       - in: query
+ *         name: search
+ *         schema: { type: string }
+ *       - in: query
+ *         name: sort
+ *         description: Field name, prefix with - for descending
+ *         schema: { type: string, example: -display_order }
  *       - in: query
  *         name: status
  *         schema: { type: string, enum: [active, inactive] }
@@ -35,9 +44,12 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
+ * /admin/expert-teachers:
  *   post:
  *     summary: Create an expert teacher
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -59,10 +71,12 @@ const router = Router();
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
- * /expert-teachers/{id}:
+ * /admin/expert-teachers/{id}:
  *   put:
  *     summary: Update an expert teacher
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -96,7 +110,9 @@ const router = Router();
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  *   delete:
  *     summary: Delete an expert teacher
- *     tags: [Learn]
+ *     tags: [Learn - Admin APIs]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -124,9 +140,9 @@ const router = Router();
  *           application/json:
  *             schema: { $ref: '#/components/schemas/LearnErrorResponse' }
  */
-router.get("/", expertTeacherController.list);
-router.post("/", expertTeacherController.create);
-router.put("/:id", expertTeacherController.update);
-router.delete("/:id", expertTeacherController.remove);
+mobileExpertTeacherRouter.get("/", expertTeacherController.list);
+adminExpertTeacherRouter.post("/", requireLearnAdmin, expertTeacherController.create);
+adminExpertTeacherRouter.put("/:id", requireLearnAdmin, expertTeacherController.update);
+adminExpertTeacherRouter.delete("/:id", requireLearnAdmin, expertTeacherController.remove);
 
-export default router;
+export default mobileExpertTeacherRouter;

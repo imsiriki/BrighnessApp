@@ -163,11 +163,22 @@ const options: swaggerJsdoc.Options = {
         },
         tags: [
             {
-                name: "Learn",
-                description: "Independent content APIs for sections within the Learn tab"
+                name: "Learn - Mobile APIs",
+                description: "Read-only mobile APIs for sections within the Learn tab"
+            },
+            {
+                name: "Learn - Admin APIs",
+                description: "Authenticated content management APIs for sections within the Learn tab"
             }
         ],
         components: {
+            securitySchemes: {
+                bearerAuth: {
+                    type: "http",
+                    scheme: "bearer",
+                    bearerFormat: "JWT"
+                }
+            },
             schemas: {
                 ...learnInputSchemas,
                 TrendingSchoolUpdate: partialInputSchema(learnInputSchemas.TrendingSchoolInput),
