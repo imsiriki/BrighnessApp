@@ -169,6 +169,14 @@ const options: swaggerJsdoc.Options = {
             {
                 name: "Learn - Admin APIs",
                 description: "Authenticated content management APIs for sections within the Learn tab"
+            },
+            {
+                name: "Notes - Mobile APIs",
+                description: "Read-only mobile APIs for Notes subjects and chapter notes"
+            },
+            {
+                name: "Notes - Admin APIs",
+                description: "Authenticated Notes subject, chapter, and featured-note management APIs"
             }
         ],
         components: {
@@ -181,6 +189,242 @@ const options: swaggerJsdoc.Options = {
             },
             schemas: {
                 ...learnInputSchemas,
+                NoteSubjectInput: {
+                    type: "object",
+                    required: ["name"],
+                    properties: {
+                        name: { type: "string", minLength: 1, example: "Physics" },
+                        icon: { type: "string", example: "physics.svg" },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    }
+                },
+                NoteSubjectUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        name: { type: "string", minLength: 1 },
+                        icon: { type: "string" },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                NoteChapterInput: {
+                    type: "object",
+                    required: ["subject_id", "chapter_title", "reading_time", "content"],
+                    properties: {
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        chapter_title: { type: "string", minLength: 1 },
+                        description: { type: "string" },
+                        marks: { type: "integer", minimum: 0 },
+                        reading_time: { type: "integer", minimum: 1 },
+                        content: { type: "string", minLength: 1 },
+                        thumbnail: { type: "string" },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    }
+                },
+                NoteChapterUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        chapter_title: { type: "string", minLength: 1 },
+                        description: { type: "string" },
+                        marks: { type: "integer", minimum: 0 },
+                        reading_time: { type: "integer", minimum: 1 },
+                        content: { type: "string", minLength: 1 },
+                        thumbnail: { type: "string" },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                FeaturedNoteInput: {
+                    type: "object",
+                    required: ["chapter_id"],
+                    properties: {
+                        chapter_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    }
+                },
+                FeaturedNoteUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        chapter_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                NotesSubject: {
+                    type: "object",
+                    required: ["id", "name", "display_order", "status", "created_at", "updated_at"],
+                    properties: {
+                        id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        name: { type: "string", example: "Physics" },
+                        icon: { type: "string", example: "physics.svg" },
+                        display_order: { type: "integer" },
+                        status: { type: "string", enum: ["active", "inactive"] },
+                        created_at: { type: "string", format: "date-time" },
+                        updated_at: { type: "string", format: "date-time" }
+                    }
+                },
+                NoteChapterSummary: {
+                    type: "object",
+                    required: ["id", "subject_id", "subject", "chapter_title", "reading_time", "is_featured", "status"],
+                    properties: {
+                        id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        subject: {
+                            type: "object",
+                            properties: {
+                                id: { type: "string" },
+                                name: { type: "string", example: "Physics" },
+                                icon: { type: "string" }
+                            }
+                        },
+                        chapter_title: { type: "string", example: "Light: Reflection" },
+                        description: { type: "string" },
+                        marks: { type: "integer", minimum: 0, example: 3 },
+                        reading_time: { type: "integer", minimum: 1, example: 8 },
+                        thumbnail: { type: "string" },
+                        is_featured: { type: "boolean" },
+                        display_order: { type: "integer" },
+                        status: { type: "string", enum: ["active", "inactive"] },
+                        created_at: { type: "string", format: "date-time" },
+                        updated_at: { type: "string", format: "date-time" }
+                    }
+                },
+                NoteChapterDetail: {
+                    allOf: [
+                        { $ref: "#/components/schemas/NoteChapterSummary" },
+                        {
+                            type: "object",
+                            required: ["content"],
+                            properties: { content: { type: "string", example: "Revision points and worked examples." } }
+                        }
+                    ]
+                },
+                NotesPagination: {
+                    type: "object",
+                    required: ["page", "page_size", "total", "total_pages"],
+                    properties: {
+                        page: { type: "integer", example: 1 },
+                        page_size: { type: "integer", example: 10 },
+                        total: { type: "integer", example: 25 },
+                        total_pages: { type: "integer", example: 3 }
+                    }
+                },
+                NotesSubjectListResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean", example: true },
+                        message: { type: "string", example: "Notes subjects fetched successfully" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/NotesSubject" } }
+                    },
+                    example: {
+                        success: true,
+                        message: "Notes subjects fetched successfully",
+                        data: [{ id: "6650ab12cd34ef5678901234", name: "Physics", icon: "physics.svg", display_order: 1, status: "active" }]
+                    }
+                },
+                NotesChapterListResponse: {
+                    type: "object",
+                    required: ["success", "message", "data", "pagination"],
+                    properties: {
+                        success: { type: "boolean", example: true },
+                        message: { type: "string", example: "Chapter notes fetched successfully" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/NoteChapterSummary" } },
+                        pagination: { $ref: "#/components/schemas/NotesPagination" }
+                    },
+                    example: {
+                        success: true,
+                        message: "Chapter notes fetched successfully",
+                        data: [{ id: "6650ab12cd34ef5678901235", subject_id: "6650ab12cd34ef5678901234", subject: { id: "6650ab12cd34ef5678901234", name: "Physics" }, chapter_title: "Light: Reflection", marks: 3, reading_time: 8, is_featured: false, status: "active" }],
+                        pagination: { page: 1, page_size: 10, total: 25, total_pages: 3 }
+                    }
+                },
+                NotesChapterDetailResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean", example: true },
+                        message: { type: "string", example: "Chapter notes fetched successfully" },
+                        data: { $ref: "#/components/schemas/NoteChapterDetail" }
+                    },
+                    example: {
+                        success: true,
+                        message: "Chapter notes fetched successfully",
+                        data: {
+                            id: "6650ab12cd34ef5678901235",
+                            subject_id: "6650ab12cd34ef5678901234",
+                            subject: { id: "6650ab12cd34ef5678901234", name: "Physics" },
+                            chapter_title: "Light: Reflection",
+                            marks: 3,
+                            reading_time: 8,
+                            content: "Revision points and worked examples.",
+                            is_featured: false,
+                            status: "active"
+                        }
+                    }
+                },
+                NotesFeaturedListResponse: {
+                    type: "object",
+                    required: ["success", "message", "data", "pagination"],
+                    properties: {
+                        success: { type: "boolean", example: true },
+                        message: { type: "string" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/NoteChapterSummary" } },
+                        pagination: { $ref: "#/components/schemas/NotesPagination" }
+                    },
+                    example: {
+                        success: true,
+                        message: "Featured chapter notes fetched successfully",
+                        data: [{ id: "6650ab12cd34ef5678901235", subject_id: "6650ab12cd34ef5678901234", subject: { id: "6650ab12cd34ef5678901234", name: "Physics" }, chapter_title: "Light: Reflection", marks: 3, reading_time: 8, is_featured: true, status: "active" }],
+                        pagination: { page: 1, page_size: 10, total: 1, total_pages: 1 }
+                    }
+                },
+                NotesRelatedListResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean", example: true },
+                        message: { type: "string" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/NoteChapterSummary" } }
+                    },
+                    example: {
+                        success: true,
+                        message: "Related chapter notes fetched successfully",
+                        data: [{ id: "6650ab12cd34ef5678901236", subject_id: "6650ab12cd34ef5678901234", subject: { id: "6650ab12cd34ef5678901234", name: "Physics" }, chapter_title: "Light: Refraction", marks: 5, reading_time: 15, is_featured: false, status: "active" }]
+                    }
+                },
+                NotesMutationResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean", example: true },
+                        message: { type: "string" },
+                        data: { type: "object", additionalProperties: true }
+                    },
+                    example: {
+                        success: true,
+                        message: "Chapter notes created successfully",
+                        data: { id: "6650ab12cd34ef5678901235", chapter_title: "Light: Reflection", status: "active" }
+                    }
+                },
+                NotesErrorResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean", example: false },
+                        message: { type: "string", example: "Chapter notes not found" },
+                        data: { type: "object", nullable: true, example: null },
+                        errors: { type: "array", items: { type: "string" } }
+                    },
+                    example: { success: false, message: "Chapter notes not found", data: null }
+                },
                 TrendingSchoolUpdate: partialInputSchema(learnInputSchemas.TrendingSchoolInput),
                 SubjectUpdate: partialInputSchema(learnInputSchemas.SubjectInput),
                 ExpertTeacherUpdate: partialInputSchema(learnInputSchemas.ExpertTeacherInput),

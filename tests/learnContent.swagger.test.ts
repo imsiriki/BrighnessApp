@@ -68,7 +68,11 @@ test("all Learn content endpoints use the separate Learn API tags", () => {
         2
     );
     for (const [path, operations] of Object.entries(spec.paths)) {
-        if (!path.startsWith("/mobile/") && !path.startsWith("/admin/")) {
+        if (
+            (!path.startsWith("/mobile/") && !path.startsWith("/admin/")) ||
+            path.startsWith("/mobile/notes/") ||
+            path.startsWith("/admin/notes/")
+        ) {
             continue;
         }
 

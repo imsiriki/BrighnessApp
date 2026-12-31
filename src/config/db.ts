@@ -127,13 +127,32 @@ export async function connectToMongoDB(): Promise<Db> {
                 "learn_subjects",
                 "expert_teachers",
                 "teacher_lessons",
-                "recommended_content"
+                "recommended_content",
+                "note_subjects",
+                "note_chapters"
             ]) {
                 await database.collection(collectionName).createIndex(
                     { status: 1, display_order: 1, _id: 1 },
                     { name: "status_display_order" }
                 );
             }
+
+            await database.collection("note_chapters").createIndex(
+                { subject_id: 1, status: 1, display_order: 1 },
+                { name: "subject_status_display_order" }
+            );
+            await database.collection("featured_notes").createIndex(
+                { status: 1, display_order: 1, _id: 1 },
+                { name: "status_display_order" }
+            );
+            await database.collection("featured_notes").createIndex(
+                { chapter_id: 1 },
+                {
+                    unique: true,
+                    partialFilterExpression: { status: "active" },
+                    name: "unique_active_featured_chapter"
+                }
+            );
 
             console.log(
                 "MongoDB indexes created successfully!"

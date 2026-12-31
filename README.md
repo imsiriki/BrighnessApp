@@ -34,6 +34,59 @@ Invalid fields and values return HTTP 400; missing records return HTTP 404.
 Swagger UI is available at `/api/docs` (the legacy `/api-swager` path remains
 available).
 
+## Notes tab APIs
+
+Notes content is stored separately from Learn in the `note_subjects`,
+`note_chapters`, and `featured_notes` MongoDB collections. Startup creates
+indexes for ordered subject/chapter listings, chapter-to-subject lookup, and
+one active featured placement per chapter. Mobile APIs return active records
+whose subject is active; chapter note content is included on the individual
+chapter detail endpoint.
+
+| Mobile endpoint | Purpose |
+| --- | --- |
+| `GET /api/mobile/notes/subjects` | List subject filters |
+| `GET /api/mobile/notes/chapters?subject_id=<id>&page=1&page_size=10` | List notes with optional subject, search, and pagination |
+| `GET /api/mobile/notes/chapters/<id>` | Fetch complete chapter notes |
+| `GET /api/mobile/notes/featured` | List featured notes |
+| `GET /api/mobile/notes/search?q=reflection` | Search chapter titles |
+| `GET /api/mobile/notes/chapters/<id>/related` | List notes from the same subject |
+
+All Notes admin mutations use the existing admin bearer-token authentication:
+
+| Admin endpoint | Purpose |
+| --- | --- |
+| `POST /api/admin/notes/subjects`, `PUT`/`DELETE /api/admin/notes/subjects/<id>` | Manage subject filters |
+| `POST /api/admin/notes/chapters`, `PUT`/`DELETE /api/admin/notes/chapters/<id>` | Manage chapter notes |
+| `POST /api/admin/notes/featured`, `PUT`/`DELETE /api/admin/notes/featured/<id>` | Manage featured placements |
+
+Subject and chapter IDs in mutation requests must be MongoDB ObjectIds.
+Chapter creation requires `subject_id`, `chapter_title`, `reading_time` (in
+minutes), and `content`; `marks`, `description`, `thumbnail`, `display_order`,
+and `status` are optional. Subject creation requires `name`; subject `icon`
+is optional. Featured-note creation requires `chapter_id`. Status is
+`active` or `inactive`; delete operations deactivate records instead of
+physically removing them. The Notes responses use `success`, `message`, and
+`data`, with paginated endpoints also returning `pagination`.
+
+For example, after creating a subject, create a chapter and feature it using
+the returned IDs:
+
+```sh
+curl -X POST http://localhost:3000/api/admin/notes/subjects \
+  -H "Authorization: Bearer REPLACE_WITH_ADMIN_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Physics","icon":"physics.svg","display_order":1}'
+curl -X POST http://localhost:3000/api/admin/notes/chapters \
+  -H "Authorization: Bearer REPLACE_WITH_ADMIN_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"subject_id":"REPLACE_WITH_SUBJECT_ID","chapter_title":"Light: Reflection","marks":3,"reading_time":8,"content":"Revision notes","display_order":1}'
+curl "http://localhost:3000/api/mobile/notes/chapters?subject_id=REPLACE_WITH_SUBJECT_ID&page=1&page_size=10"
+```
+
+Full request and response examples for every Notes API are in Swagger at
+`/api/docs`.
+
 ## API examples
 
 Start the API with `npm run dev`. These requests use the local server:

@@ -8,7 +8,7 @@
     "watch": "tsx watch src/server.ts",
     "build": "tsc",
     "type-check": "tsc --noEmit",
-    "test": "tsx --test tests/learnContent.validation.test.ts tests/learnContent.swagger.test.ts",
+    "test": "tsx --test tests/learnContent.validation.test.ts tests/learnContent.swagger.test.ts tests/notes.validation.test.ts tests/notes.swagger.test.ts",
     "seed:learn": "tsx src/scripts/seedLearnContent.ts",
     "start": "node dist/server.js"
   },
