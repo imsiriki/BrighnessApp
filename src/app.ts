@@ -32,6 +32,10 @@ import {
     mobileRapidRevisionRouter,
     adminRapidRevisionRouter
 } from "./routes/rapidRevision.routes";
+import {
+    mobilePyqRouter,
+    adminPyqRouter
+} from "./routes/pyq.routes";
 
 import { randomUUID } from "node:crypto";
 import authRoutes from "./routes/auth.routes";
@@ -60,6 +64,8 @@ app.use("/api/mobile/notes", mobileNotesRouter);
 app.use("/api/admin/notes", adminNotesRouter);
 app.use("/api/mobile/rapid-revision", mobileRapidRevisionRouter);
 app.use("/api/admin/rapid-revision", adminRapidRevisionRouter);
+app.use("/api/mobile/pyqs", mobilePyqRouter);
+app.use("/api/admin/pyqs", adminPyqRouter);
 
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/api-swager", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

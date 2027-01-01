@@ -131,7 +131,9 @@ export async function connectToMongoDB(): Promise<Db> {
                 "note_subjects",
                 "note_chapters",
                 "rapid_revision_subjects",
-                "rapid_revision_videos"
+                "rapid_revision_videos",
+                "pyq_subjects",
+                "pyq_chapters"
             ]) {
                 await database.collection(collectionName).createIndex(
                     { status: 1, display_order: 1, _id: 1 },
@@ -173,6 +175,50 @@ export async function connectToMongoDB(): Promise<Db> {
                     unique: true,
                     partialFilterExpression: { status: "active" },
                     name: "unique_active_featured_video"
+                }
+            );
+            await database.collection("pyq_chapters").createIndex(
+                { subject_id: 1, status: 1, display_order: 1 },
+                { name: "subject_status_display_order" }
+            );
+            await database.collection("pyq_questions").createIndex(
+                { subject_id: 1, chapter_id: 1, year: -1, status: 1 },
+                { name: "subject_chapter_year_status" }
+            );
+            await database.collection("pyq_questions").createIndex(
+                { chapter_id: 1, status: 1, year: -1, display_order: 1 },
+                { name: "chapter_status_year_order" }
+            );
+            await database.collection("pyq_questions").createIndex(
+                { chapter_id: 1, year: 1, exam_type_key: 1, normalized_question: 1 },
+                {
+                    unique: true,
+                    partialFilterExpression: { status: "active" },
+                    name: "unique_active_pyq_question"
+                }
+            );
+            await database.collection("pyq_exam_favorites").createIndex(
+                { chapter_id: 1, status: 1, display_order: 1 },
+                { name: "chapter_status_display_order" }
+            );
+            await database.collection("pyq_exam_favorites").createIndex(
+                { chapter_id: 1, normalized_topic: 1 },
+                {
+                    unique: true,
+                    partialFilterExpression: { status: "active" },
+                    name: "unique_active_chapter_favorite"
+                }
+            );
+            await database.collection("pyq_featured").createIndex(
+                { status: 1, display_order: 1, _id: 1 },
+                { name: "status_display_order" }
+            );
+            await database.collection("pyq_featured").createIndex(
+                { question_id: 1 },
+                {
+                    unique: true,
+                    partialFilterExpression: { status: "active" },
+                    name: "unique_active_featured_question"
                 }
             );
 

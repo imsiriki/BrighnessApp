@@ -185,6 +185,14 @@ const options: swaggerJsdoc.Options = {
             {
                 name: "Rapid Revision - Admin APIs",
                 description: "Authenticated Rapid Revision subject, video, and featured-video management APIs"
+            },
+            {
+                name: "PYQs - Mobile APIs",
+                description: "Read-only mobile APIs for previous-year question subjects, chapters, and questions"
+            },
+            {
+                name: "PYQs - Admin APIs",
+                description: "Authenticated PYQ subject, chapter, question, favorite-topic, and featured-question management APIs"
             }
         ],
         components: {
@@ -408,6 +416,389 @@ const options: swaggerJsdoc.Options = {
                         errors: { type: "array", items: { type: "string" } }
                     },
                     example: { success: false, message: "Rapid Revision video not found", data: null }
+                },
+                PyqSubjectInput: {
+                    type: "object",
+                    required: ["name"],
+                    properties: {
+                        name: { type: "string", minLength: 1, example: "Physics" },
+                        icon: { type: "string", example: "physics-icon" },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    }
+                },
+                PyqSubjectUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        name: { type: "string", minLength: 1 },
+                        icon: { type: "string" },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                PyqChapterInput: {
+                    type: "object",
+                    required: ["subject_id", "chapter_title", "total_marks"],
+                    properties: {
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        chapter_title: { type: "string", minLength: 1 },
+                        total_marks: { type: "integer", minimum: 0 },
+                        description: { type: "string" },
+                        exam_favorites: { type: "array", items: { type: "string", minLength: 1 } },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    },
+                    example: {
+                        subject_id: "6650ab12cd34ef5678901234",
+                        chapter_title: "The Human Eye and the Colourful World",
+                        total_marks: 8,
+                        exam_favorites: ["Defects of Human Eye", "Prism and Dispersion"],
+                        display_order: 1,
+                        status: "active"
+                    }
+                },
+                PyqChapterUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        chapter_title: { type: "string", minLength: 1 },
+                        total_marks: { type: "integer", minimum: 0 },
+                        description: { type: "string" },
+                        exam_favorites: { type: "array", items: { type: "string", minLength: 1 } },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                PyqQuestionInput: {
+                    type: "object",
+                    required: ["question_text", "question_type", "marks"],
+                    properties: {
+                        question_text: { type: "string", minLength: 1 },
+                        question_type: {
+                            type: "string",
+                            description: "For example mcq, short_answer, long_answer, or descriptive",
+                            example: "short_answer"
+                        },
+                        marks: { type: "integer", minimum: 1 },
+                        options: { type: "array", items: { type: "string", minLength: 1 } },
+                        correct_answer: { type: "string" },
+                        explanation: { type: "string" },
+                        difficulty: { type: "string", enum: ["easy", "medium", "hard"], default: "medium" },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    }
+                },
+                PyqQuestionBatchInput: {
+                    type: "object",
+                    required: ["subject_id", "chapter_id", "year", "exam_type", "questions"],
+                    properties: {
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        chapter_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        year: { type: "integer", minimum: 1900, maximum: 2100 },
+                        exam_type: { type: "string", minLength: 1, example: "Board Examination" },
+                        questions: {
+                            type: "array",
+                            minItems: 1,
+                            items: { $ref: "#/components/schemas/PyqQuestionInput" }
+                        }
+                    },
+                    example: {
+                        subject_id: "6650ab12cd34ef5678901234",
+                        chapter_id: "6650ab12cd34ef5678901235",
+                        year: 2025,
+                        exam_type: "Board Examination",
+                        questions: [{
+                            question_text: "What is the function of the human eye lens?",
+                            question_type: "short_answer",
+                            marks: 3,
+                            options: [],
+                            correct_answer: "The eye lens focuses light onto the retina.",
+                            explanation: "The eye lens changes its focal length to focus objects at different distances.",
+                            difficulty: "medium",
+                            display_order: 1,
+                            status: "active"
+                        }]
+                    }
+                },
+                PyqQuestionUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        chapter_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        year: { type: "integer", minimum: 1900, maximum: 2100 },
+                        exam_type: { type: "string", minLength: 1 },
+                        question_text: { type: "string", minLength: 1 },
+                        question_type: { type: "string" },
+                        marks: { type: "integer", minimum: 1 },
+                        options: { type: "array", items: { type: "string", minLength: 1 } },
+                        correct_answer: { type: "string" },
+                        explanation: { type: "string" },
+                        difficulty: { type: "string", enum: ["easy", "medium", "hard"] },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                PyqExamFavoriteInput: {
+                    type: "object",
+                    required: ["chapter_id", "topic"],
+                    properties: {
+                        chapter_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        topic: { type: "string", minLength: 1 },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    }
+                },
+                PyqExamFavoriteUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        chapter_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        topic: { type: "string", minLength: 1 },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                PyqFeaturedInput: {
+                    type: "object",
+                    required: ["question_id"],
+                    properties: {
+                        question_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    }
+                },
+                PyqFeaturedUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        question_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                PyqSubject: {
+                    type: "object",
+                    required: ["id", "name", "display_order", "status", "created_at", "updated_at"],
+                    properties: {
+                        id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        name: { type: "string", example: "Physics" },
+                        icon: { type: "string" },
+                        display_order: { type: "integer" },
+                        status: { type: "string", enum: ["active", "inactive"] },
+                        created_at: { type: "string", format: "date-time" },
+                        updated_at: { type: "string", format: "date-time" }
+                    }
+                },
+                PyqChapter: {
+                    type: "object",
+                    required: ["id", "subject_id", "chapter_title", "total_marks", "total_questions", "exam_favorites"],
+                    properties: {
+                        id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        subject: { type: "object", properties: { id: { type: "string" }, name: { type: "string" }, icon: { type: "string" } } },
+                        chapter_title: { type: "string" },
+                        total_marks: { type: "integer" },
+                        total_questions: { type: "integer", description: "Count of active question records" },
+                        description: { type: "string" },
+                        exam_favorites: { type: "array", items: { type: "string" } },
+                        display_order: { type: "integer" },
+                        status: { type: "string", enum: ["active", "inactive"] },
+                        created_at: { type: "string", format: "date-time" },
+                        updated_at: { type: "string", format: "date-time" }
+                    }
+                },
+                PyqQuestion: {
+                    type: "object",
+                    required: ["id", "subject_id", "chapter_id", "year", "exam_type", "question_text", "question_type", "marks", "status"],
+                    properties: {
+                        id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        chapter_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        subject: { type: "object", properties: { id: { type: "string" }, name: { type: "string" } } },
+                        chapter: { type: "object", properties: { id: { type: "string" }, chapter_title: { type: "string" } } },
+                        year: { type: "integer", example: 2025 },
+                        exam_type: { type: "string", example: "Board Examination" },
+                        question_text: { type: "string" },
+                        question_type: { type: "string", example: "short_answer" },
+                        marks: { type: "integer" },
+                        options: { type: "array", items: { type: "string" } },
+                        correct_answer: { type: "string" },
+                        explanation: { type: "string" },
+                        difficulty: { type: "string", enum: ["easy", "medium", "hard"] },
+                        display_order: { type: "integer" },
+                        status: { type: "string", enum: ["active", "inactive"] },
+                        created_at: { type: "string", format: "date-time" },
+                        updated_at: { type: "string", format: "date-time" }
+                    },
+                    example: {
+                        id: "6650ab12cd34ef5678901236",
+                        subject_id: "6650ab12cd34ef5678901234",
+                        chapter_id: "6650ab12cd34ef5678901235",
+                        year: 2025,
+                        exam_type: "Board Examination",
+                        question_text: "What is the function of the human eye lens?",
+                        question_type: "short_answer",
+                        marks: 3,
+                        options: [],
+                        correct_answer: "The eye lens focuses light onto the retina.",
+                        explanation: "The eye lens changes its focal length to focus objects at different distances.",
+                        difficulty: "medium",
+                        status: "active"
+                    }
+                },
+                PyqPagination: {
+                    type: "object",
+                    required: ["page", "page_size", "total", "total_pages"],
+                    properties: {
+                        page: { type: "integer", example: 1 },
+                        page_size: { type: "integer", example: 10 },
+                        total: { type: "integer", example: 39 },
+                        total_pages: { type: "integer", example: 4 }
+                    }
+                },
+                PyqSubjectListResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean" },
+                        message: { type: "string" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/PyqSubject" } }
+                    },
+                    example: {
+                        success: true,
+                        message: "PYQ subjects fetched successfully",
+                        data: [{ id: "6650ab12cd34ef5678901234", name: "Physics", display_order: 1, status: "active" }]
+                    }
+                },
+                PyqChapterListResponse: {
+                    type: "object",
+                    required: ["success", "message", "data", "pagination"],
+                    properties: {
+                        success: { type: "boolean" },
+                        message: { type: "string" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/PyqChapter" } },
+                        pagination: { $ref: "#/components/schemas/PyqPagination" }
+                    },
+                    example: {
+                        success: true,
+                        message: "PYQ chapters fetched successfully",
+                        data: [{
+                            id: "6650ab12cd34ef5678901235",
+                            subject_id: "6650ab12cd34ef5678901234",
+                            chapter_title: "The Human Eye and the Colourful World",
+                            total_marks: 8,
+                            total_questions: 39,
+                            exam_favorites: ["Defects of Human Eye", "Prism and Dispersion"]
+                        }],
+                        pagination: { page: 1, page_size: 10, total: 15, total_pages: 2 }
+                    }
+                },
+                PyqChapterDetailResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean" },
+                        message: { type: "string" },
+                        data: { $ref: "#/components/schemas/PyqChapter" }
+                    }
+                },
+                PyqQuestionListResponse: {
+                    type: "object",
+                    required: ["success", "message", "data", "pagination"],
+                    properties: {
+                        success: { type: "boolean" },
+                        message: { type: "string" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/PyqQuestion" } },
+                        pagination: { $ref: "#/components/schemas/PyqPagination" }
+                    }
+                },
+                PyqQuestionDetailResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean" },
+                        message: { type: "string" },
+                        data: { $ref: "#/components/schemas/PyqQuestion" }
+                    }
+                },
+                PyqFeaturedListResponse: {
+                    type: "object",
+                    required: ["success", "message", "data", "pagination"],
+                    properties: {
+                        success: { type: "boolean" },
+                        message: { type: "string" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/PyqQuestion" } },
+                        pagination: { $ref: "#/components/schemas/PyqPagination" }
+                    }
+                },
+                PyqSearchResponse: {
+                    type: "object",
+                    required: ["success", "message", "data", "pagination"],
+                    properties: {
+                        success: { type: "boolean" },
+                        message: { type: "string" },
+                        data: {
+                            type: "object",
+                            properties: {
+                                chapters: { type: "array", items: { $ref: "#/components/schemas/PyqChapter" } },
+                                questions: { type: "array", items: { $ref: "#/components/schemas/PyqQuestion" } }
+                            }
+                        },
+                        pagination: {
+                            type: "object",
+                            properties: {
+                                chapters: { $ref: "#/components/schemas/PyqPagination" },
+                                questions: { $ref: "#/components/schemas/PyqPagination" }
+                            }
+                        }
+                    }
+                },
+                PyqYearsResponse: {
+                    type: "object",
+                    required: ["success", "message", "data", "year_range"],
+                    properties: {
+                        success: { type: "boolean" },
+                        message: { type: "string" },
+                        data: { type: "array", items: { type: "integer" }, example: [2026, 2025, 2024, 2023, 2022, 2021] },
+                        year_range: {
+                            type: "object",
+                            nullable: true,
+                            properties: { from_year: { type: "integer" }, to_year: { type: "integer" } }
+                        }
+                    }
+                },
+                PyqQuestionBatchResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean" },
+                        message: { type: "string" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/PyqQuestion" } }
+                    }
+                },
+                PyqMutationResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean" },
+                        message: { type: "string" },
+                        data: { type: "object", additionalProperties: true }
+                    },
+                    example: { success: true, message: "PYQ content saved successfully", data: { id: "6650ab12cd34ef5678901235" } }
+                },
+                PyqErrorResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean", example: false },
+                        message: { type: "string", example: "PYQ chapter not found" },
+                        data: { type: "object", nullable: true, example: null },
+                        errors: { type: "array", items: { type: "string" } }
+                    },
+                    example: { success: false, message: "PYQ chapter not found", data: null }
                 },
                 NoteSubjectInput: {
                     type: "object",
