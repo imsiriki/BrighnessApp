@@ -129,7 +129,9 @@ export async function connectToMongoDB(): Promise<Db> {
                 "teacher_lessons",
                 "recommended_content",
                 "note_subjects",
-                "note_chapters"
+                "note_chapters",
+                "rapid_revision_subjects",
+                "rapid_revision_videos"
             ]) {
                 await database.collection(collectionName).createIndex(
                     { status: 1, display_order: 1, _id: 1 },
@@ -151,6 +153,26 @@ export async function connectToMongoDB(): Promise<Db> {
                     unique: true,
                     partialFilterExpression: { status: "active" },
                     name: "unique_active_featured_chapter"
+                }
+            );
+            await database.collection("rapid_revision_videos").createIndex(
+                { subject_id: 1, status: 1, display_order: 1 },
+                { name: "subject_status_display_order" }
+            );
+            await database.collection("rapid_revision_videos").createIndex(
+                { chapter_title: "text", description: "text", keywords: "text" },
+                { name: "rapid_revision_video_search" }
+            );
+            await database.collection("rapid_revision_featured").createIndex(
+                { status: 1, display_order: 1, _id: 1 },
+                { name: "status_display_order" }
+            );
+            await database.collection("rapid_revision_featured").createIndex(
+                { video_id: 1 },
+                {
+                    unique: true,
+                    partialFilterExpression: { status: "active" },
+                    name: "unique_active_featured_video"
                 }
             );
 

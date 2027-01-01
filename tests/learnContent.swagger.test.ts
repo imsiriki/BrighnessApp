@@ -71,7 +71,9 @@ test("all Learn content endpoints use the separate Learn API tags", () => {
         if (
             (!path.startsWith("/mobile/") && !path.startsWith("/admin/")) ||
             path.startsWith("/mobile/notes/") ||
-            path.startsWith("/admin/notes/")
+            path.startsWith("/admin/notes/") ||
+            path.startsWith("/mobile/rapid-revision/") ||
+            path.startsWith("/admin/rapid-revision/")
         ) {
             continue;
         }

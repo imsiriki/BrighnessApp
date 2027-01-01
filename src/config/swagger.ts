@@ -177,6 +177,14 @@ const options: swaggerJsdoc.Options = {
             {
                 name: "Notes - Admin APIs",
                 description: "Authenticated Notes subject, chapter, and featured-note management APIs"
+            },
+            {
+                name: "Rapid Revision - Mobile APIs",
+                description: "Read-only mobile APIs for Rapid Revision subjects and videos"
+            },
+            {
+                name: "Rapid Revision - Admin APIs",
+                description: "Authenticated Rapid Revision subject, video, and featured-video management APIs"
             }
         ],
         components: {
@@ -189,6 +197,218 @@ const options: swaggerJsdoc.Options = {
             },
             schemas: {
                 ...learnInputSchemas,
+                RapidRevisionSubjectInput: {
+                    type: "object",
+                    required: ["name"],
+                    properties: {
+                        name: { type: "string", minLength: 1, example: "Physics" },
+                        icon: { type: "string", example: "https://example.com/icons/physics.svg" },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    }
+                },
+                RapidRevisionSubjectUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        name: { type: "string", minLength: 1 },
+                        icon: { type: "string" },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                RapidRevisionVideoInput: {
+                    type: "object",
+                    required: ["subject_id", "chapter_title", "video_url", "video_image_url", "duration"],
+                    properties: {
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        chapter_title: { type: "string", minLength: 1 },
+                        description: { type: "string" },
+                        video_url: { type: "string", format: "uri", description: "HTTP(S) video or streaming-provider URL" },
+                        video_image_url: { type: "string", format: "uri", description: "Separate HTTP(S) thumbnail image URL" },
+                        duration: { type: "integer", minimum: 1, description: "Duration in minutes" },
+                        teacher_name: { type: "string" },
+                        teacher_image_url: { type: "string", format: "uri" },
+                        keywords: { type: "array", items: { type: "string", minLength: 1 } },
+                        is_featured: { type: "boolean", default: false },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    }
+                },
+                RapidRevisionVideoUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        chapter_title: { type: "string", minLength: 1 },
+                        description: { type: "string" },
+                        video_url: { type: "string", format: "uri" },
+                        video_image_url: { type: "string", format: "uri" },
+                        duration: { type: "integer", minimum: 1 },
+                        teacher_name: { type: "string" },
+                        teacher_image_url: { type: "string", format: "uri" },
+                        keywords: { type: "array", items: { type: "string", minLength: 1 } },
+                        is_featured: { type: "boolean" },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                RapidRevisionFeaturedInput: {
+                    type: "object",
+                    required: ["video_id"],
+                    properties: {
+                        video_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        display_order: { type: "integer", minimum: 0, default: 0 },
+                        status: { type: "string", enum: ["active", "inactive"], default: "active" }
+                    }
+                },
+                RapidRevisionFeaturedUpdate: {
+                    type: "object",
+                    minProperties: 1,
+                    properties: {
+                        video_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        display_order: { type: "integer", minimum: 0 },
+                        status: { type: "string", enum: ["active", "inactive"] }
+                    }
+                },
+                RapidRevisionSubject: {
+                    type: "object",
+                    required: ["id", "name", "display_order", "status", "created_at", "updated_at"],
+                    properties: {
+                        id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        name: { type: "string", example: "Physics" },
+                        icon: { type: "string" },
+                        display_order: { type: "integer" },
+                        status: { type: "string", enum: ["active", "inactive"] },
+                        created_at: { type: "string", format: "date-time" },
+                        updated_at: { type: "string", format: "date-time" }
+                    }
+                },
+                RapidRevisionVideo: {
+                    type: "object",
+                    required: ["id", "subject_id", "subject", "chapter_title", "video_url", "video_image_url", "duration", "is_featured", "status"],
+                    properties: {
+                        id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        subject_id: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+                        subject: {
+                            type: "object",
+                            properties: {
+                                id: { type: "string" },
+                                name: { type: "string" },
+                                icon: { type: "string" }
+                            }
+                        },
+                        chapter_title: { type: "string", example: "The Human Eye and the Colourful World" },
+                        description: { type: "string" },
+                        video_url: { type: "string", format: "uri", example: "https://example.com/videos/human-eye.mp4" },
+                        video_image_url: { type: "string", format: "uri", example: "https://example.com/images/human-eye.jpg" },
+                        duration: { type: "integer", example: 33 },
+                        teacher_name: { type: "string" },
+                        teacher_image_url: { type: "string", format: "uri" },
+                        keywords: { type: "array", items: { type: "string" } },
+                        is_featured: { type: "boolean" },
+                        display_order: { type: "integer" },
+                        status: { type: "string", enum: ["active", "inactive"] },
+                        created_at: { type: "string", format: "date-time" },
+                        updated_at: { type: "string", format: "date-time" }
+                    }
+                },
+                RapidRevisionPagination: {
+                    type: "object",
+                    required: ["page", "page_size", "total", "total_pages"],
+                    properties: {
+                        page: { type: "integer", example: 1 },
+                        page_size: { type: "integer", example: 10 },
+                        total: { type: "integer", example: 25 },
+                        total_pages: { type: "integer", example: 3 }
+                    }
+                },
+                RapidRevisionSubjectListResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean", example: true },
+                        message: { type: "string" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/RapidRevisionSubject" } }
+                    },
+                    example: {
+                        success: true,
+                        message: "Rapid Revision subjects fetched successfully",
+                        data: [{ id: "6650ab12cd34ef5678901234", name: "Physics", display_order: 1, status: "active" }]
+                    }
+                },
+                RapidRevisionVideoListResponse: {
+                    type: "object",
+                    required: ["success", "message", "data", "pagination"],
+                    properties: {
+                        success: { type: "boolean", example: true },
+                        message: { type: "string" },
+                        data: { type: "array", items: { $ref: "#/components/schemas/RapidRevisionVideo" } },
+                        pagination: { $ref: "#/components/schemas/RapidRevisionPagination" }
+                    },
+                    example: {
+                        success: true,
+                        message: "Rapid Revision videos fetched successfully",
+                        data: [{
+                            id: "6650ab12cd34ef5678901235",
+                            subject_id: "6650ab12cd34ef5678901234",
+                            subject: { id: "6650ab12cd34ef5678901234", name: "Physics" },
+                            chapter_title: "The Human Eye and the Colourful World",
+                            video_url: "https://example.com/videos/human-eye.mp4",
+                            video_image_url: "https://example.com/images/human-eye.jpg",
+                            duration: 33,
+                            teacher_name: "Expert Teacher",
+                            is_featured: true,
+                            status: "active"
+                        }],
+                        pagination: { page: 1, page_size: 10, total: 25, total_pages: 3 }
+                    }
+                },
+                RapidRevisionVideoDetailResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean", example: true },
+                        message: { type: "string" },
+                        data: { $ref: "#/components/schemas/RapidRevisionVideo" }
+                    },
+                    example: {
+                        success: true,
+                        message: "Rapid Revision video fetched successfully",
+                        data: {
+                            id: "6650ab12cd34ef5678901235",
+                            chapter_title: "The Human Eye and the Colourful World",
+                            video_url: "https://example.com/videos/human-eye.mp4",
+                            video_image_url: "https://example.com/images/human-eye.jpg",
+                            duration: 33
+                        }
+                    }
+                },
+                RapidRevisionMutationResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean", example: true },
+                        message: { type: "string" },
+                        data: { type: "object", additionalProperties: true }
+                    },
+                    example: {
+                        success: true,
+                        message: "Rapid Revision video created successfully",
+                        data: { id: "6650ab12cd34ef5678901235", chapter_title: "The Human Eye and the Colourful World" }
+                    }
+                },
+                RapidRevisionErrorResponse: {
+                    type: "object",
+                    required: ["success", "message", "data"],
+                    properties: {
+                        success: { type: "boolean", example: false },
+                        message: { type: "string" },
+                        data: { type: "object", nullable: true, example: null },
+                        errors: { type: "array", items: { type: "string" } }
+                    },
+                    example: { success: false, message: "Rapid Revision video not found", data: null }
+                },
                 NoteSubjectInput: {
                     type: "object",
                     required: ["name"],
